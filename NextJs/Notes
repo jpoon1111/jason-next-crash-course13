@@ -1,0 +1,275 @@
+1.Nextjs is a react framework and what it does is that it simplifies react implementation
+
+2.Just like how React simplfies html and javascript
+
+3.gives better search optimization than react. SEO is when you search on a site like google and will rank how high your webpage is on the result. so whe nyour website have better SEO then it will rank higer than other websites and when it is higher then you will more likely to get more clicks and user traffic than other websites.
+
+
+4.How do we get better SEO? We use something called server side rendering. In order to understand how SEO works, we musst first understand how google ranks their search results
+
+when you search something like "front end simplified" you will see FES official site show up as the first... how does google know what order to place them in?
+Google's bots which are called crawlers are searchign for the internet and going through all the html and all the workpages and looking through the content in those files  and they index them so when you search for something they can then use that to display the links on googles.
+The issue with React is that it makes it harder for google to index those pages because...
+React uses client side rendering (CSR) also known as the browser 
+
+what the brwoser does it it looks at the html file and then brwoser will use javascript to fetch content is on the page and the bots/crawlers cannot go through any content so it will say "nothing to see here moving on..."
+
+when the browser hits your react app, it will only see the div with an id of roots with nothing inside which is from the index.html page
+
+This is why you get bad SEO results using react
+
+5. Next uses server side rendering (SSR)
+
+in SSR,  you have a brwoser and a server
+
+you have a content that gets loaded in the server first then gets sent to the browser
+
+
+Browser                  Server
+     <------------  Content<---------content
+
+this way the browser doesnt start off with an HTML file like CSR but the full content
+
+When  Googlebot (and other crawlers) it will pre-renders the full HTML so it have all the content avaliable it gives better SEO results so Next.js, Nuxt, Remix, etc. are popular because of this.
+
+
+
+
+you are going to create a folder then run
+npx create-next-app .
+or you can run
+npx create-next-app@latest
+ then input name of your folder/app
+
+ in the nextjs folder....
+
+ styles - this si where all your css
+
+ public folder- this is where all the public assets for the app like icons and so on
+
+ pages folder -this is the most important folder and this is where the code for the template lives (like react)
+
+
+however using appRouter, your format will be page.js (which was previously index.js inside the pages folder)
+
+CSS:
+
+     In Nextjs,  when you import a css file it will return an object
+     so your styles.css with.... 
+          .nav{
+          display: flex;
+          justify-content: center;
+          padding:16px;
+          background-color: hotpink;
+          }
+
+          .ul{
+          display: flex;
+          gap: 24px;
+          list-style: none;
+          padding: 16px;
+          }
+
+     becomes...
+
+          {nav: 'navbar-module__9tNYUW__nav', ul: 'navbar-module__9tNYUW__ul'}
+          nav
+          : 
+          "navbar-module__9tNYUW__nav"
+          ul
+          : 
+          "navbar-module__9tNYUW__ul"
+          [[Prototype]]
+          : 
+          Object
+
+          NOTE: It attaches random letters so there are no conflicts so it already uniquely identify it for you
+
+     this is how you applie your css using NEXTJS
+          <nav className={styles.nav}>
+          <ul className={styles.ul}>
+
+
+6.Routing:
+     You don't need to add routing rules like react and not even use to=""
+
+     you just create the page and put it in a folder with the extensions name so for "posts" you would have a posts>page.js and the page.js will contain your code while the routing will reference posts folder
+     then in your html,  you need the "Link" component from Nextjs and then specify... <Link href="/posts">
+
+     "posts" folder
+          |
+          --->page.js
+
+     (NOTE: in Nextjs13 and below, you just create a page with the name like posts.js in pages and then add a <Link href="/posts">)
+
+     Basically it will render its parent folder (NextJs 13 will be index instead of page.js)
+
+
+     NOTE: Using repeated components like navbar for multiple pages isn't the most efficient way because it can cause performance issues.
+
+if you want to render subpages like users/Jack/post1
+
+ then you need to create parent folder for the file name
+      "users" folder
+          |
+          --->page.js
+          |
+          --->jack folder
+               |
+               --->page.js
+               |
+               --->post1 folder
+                    |
+                    --->page.js
+
+
+
+7.Dynamic Routes:
+
+     We have Jack folder which is representing one user, but what if have many users? maybe thousands
+     That is where Dynamic routes comes in.
+
+     We will have a js file with "[username]"(or if using nextJS13 and below, then its "[username].js") in square brackets
+
+     when you use square brackets,  it will tell nextJS that this is a dynamic value [username]
+
+
+     Once we name it then we can use dynamic routes from NextJS
+          you need to..
+
+               import {userRouter} from "next/navigation"
+               import {userRouter} from "next/router" // this is for nextJS 13 and below
+          once that is done then you will say...
+               const router = userRouter()
+
+     
+     NOTE: You need to add "use client" at the top of the file. useRouter only works in Client...
+          
+          "use client"
+          import {userRouter} from "next/navigation"
+           //NOTE: in nextJS 13+ you useparams instead of useRouter
+
+          export default function User(){
+                    const router = useRouter()
+
+                    console.log(router)
+
+               return (
+                    <h1>This is user: </h1>
+               )   
+          }
+     
+     why do i need use client10:48 PMIn the App Router, Next.js has two types of components:
+          Server Components (default)
+
+          Run on the server only
+          Can't use hooks like useRouter, useState, useEffect
+          Can't access browser things like window or localStorage
+          Faster because they don't send JavaScript to the browser
+
+          Client Components ("use client")
+
+          Run in the browser
+          Can use hooks and browser APIs
+          Interactive — can handle clicks, state, navigation
+
+          So whenever you use anything that needs the browser or React hooks, you need "use client" at the top.
+          Simple rule to remember:
+
+          Using a hook? → add "use client"
+          Just displaying data? → no need for "use client"
+
+          Your mentor didn't need to worry about this because in the Pages Router everything was a client component by default. The App Router flipped this — everything is a server component by default for better performance, and you opt into client when you need it.
+
+
+    
+7.SSR (Server side Rendering)
+
+               in react,  we use useeffect to get data
+               for example like....
+
+               const [posts, setPosts] = useState([]);
+               useEffect(() => {
+                    const fetchData = ()=>{
+                         const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+                         const data = await res.json();
+                         setPosts(data);
+                    }
+
+                    fetchData()
+
+               }, [])
+
+               ^ This is client side rendering ^
+               Which is bad SEO because nothing is rendered yet
+               Also if the User has a slow internet then Client side rendering ccan be quiet slow
+
+
+               The way we can counter this, is we render on the server first then send it to the client
+
+               in order to accomplish this in NExtJS, all we need is a predefined function from NextJS
+
+               "export async function getServerSideProps(){...}"
+
+               import { useEffect, useState } from "react"
+
+          export async function getServerSideProps(){
+          const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+          const data = await res.json();
+
+          return {
+               props: {
+                    posts: data
+               }
+          }
+          }
+
+          export default function Posts (){
+          //  const [posts, setPosts] = useState([]);
+          //  useEffect(() => {
+          //       const fetchData = ()=>{
+          //            const res = await fetch("https://jsonplaceholder.typicode.com/posts");
+          //            const data = await res.json();
+          //            setPosts(data);
+          //       }
+
+          //       fetchData()
+
+          //  }, [])
+
+
+          return(
+               <>
+
+                    <h1>This is the Posts page</h1>
+
+                    {posts?.map(post => {
+                              return <li key={post.id}>{post.title}</li>
+                         })
+                    }
+               </>
+          )
+          }
+
+          NOTE: in NextJS 13+, you can just use this...
+
+          export default async function Posts() {
+               const res = await fetch("https://jsonplaceholder.typicode.com/posts")
+               const posts = await res.json()
+
+               return (
+               <>
+                    <h1>This is the Posts page</h1>
+                    {posts.map(post => (
+                    <li key={post.id}>{post.title}</li>
+                    ))}
+               </>
+               )
+          }
+
+          Notice:
+
+               No getServerSideProps needed
+               No useState or useEffect needed
+               Just make the function async and fetch directly
+               No "use client" needed since we're not using hooks
